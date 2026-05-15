@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>ZapLink — Painel</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#08080f;--surf:#0d0d17;--card:#13131e;--card2:#1a1a28;--border:#1e1e2c;--border2:#262636;
+  --primary:#25D366;--primary-dark:#1aaa4f;--primary-glow:rgba(37,211,102,.12);--primary-glow2:rgba(37,211,102,.06);
+  --secondary:#128C7E;--text:#e2e8f0;--text-muted:#8892a4;--text-subtle:#4a5568;
+  --danger:#ef4444;--warn:#f59e0b;--info:#3b82f6;--success:#10b981;
+  --sidebar:220px;--radius:12px;--radius-lg:16px;--radius-xl:20px
+}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;overflow:hidden}
+.hidden{display:none!important}
+
+/* ── SIDEBAR ─────────────────────────────── */
+.sidebar{width:var(--sidebar);min-height:100vh;background:var(--surf);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;position:relative;z-index:10}
+.sidebar-logo{padding:24px 20px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border)}
+.logo-icon{width:36px;height:36px;background:linear-gradient(135deg,#25D366,#128C7E);border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.logo-icon svg{width:18px;height:18px;fill:white}
+.logo-text{font-size:17px;font-weight:700;letter-spacing:-.4px;white-space:nowrap}
+.logo-text em{color:var(--primary);font-style:normal}
+.nav{flex:1;padding:12px 10px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:9px;cursor:pointer;font-size:13.5px;font-weight:500;color:var(--text-muted);transition:all .15s;margin-bottom:2px;user-select:none}
+.nav-item:hover{background:var(--card);color:var(--text)}
+.nav-item.active{background:var(--primary-glow);color:var(--primary)}
+.nav-item svg{width:16px;height:16px;flex-shrink:0}
+.sidebar-footer{padding:14px;border-top:1px solid var(--border)}
+.logout-btn{display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:9px;cursor:pointer;font-size:13px;color:var(--text-subtle);transition:all .15s}
+.logout-btn:hover{background:rgba(239,68,68,.08);color:var(--danger)}
+.logout-btn svg{width:15px;height:15px}
+
+/* ── MAIN ─────────────────────────────────── */
+.main{flex:1;min-height:100vh;overflow-y:auto;display:flex;flex-direction:column}
+.topbar{padding:20px 28px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--surf);position:sticky;top:0;z-index:5}
+.topbar h1{font-size:17px;font-weight:600;color:var(--text)}
+.topbar-actions{display:flex;gap:8px}
+.content{padding:28px;flex:1}
+
+/* ── COMPONENTS ──────────────────────────── */
+.btn{display:inline-flex;align-items:center;gap:7px;padding:8px 16px;border-radius:9px;font-size:13px;font-weight:500;cursor:pointer;border:none;font-family:inherit;transition:all .15s;white-space:nowrap}
+.btn svg{width:14px;height:14px}
+.btn-primary{background:linear-gradient(135deg,#25D366,#128C7E);color:#fff}
+.btn-primary:hover{opacity:.88;transform:translateY(-1px)}
+.btn-secondary{background:transparent;color:var(--text-muted);border:1px solid var(--border2)}
+.btn-secondary:hover{background:var(--card2);color:var(--text)}
+.btn-danger{background:transparent;color:var(--danger);border:1px solid rgba(239,68,68,.25)}
+.btn-danger:hover{background:rgba(239,68,68,.1)}
+.btn-ghost{background:transparent;color:var(--text-muted);padding:6px 10px}
+.btn-ghost:hover{background:var(--card2);color:var(--text)}
+.btn-icon{padding:7px;border-radius:8px;background:transparent;border:1px solid var(--border2);color:var(--text-muted);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:all .15s}
+.btn-icon:hover{background:var(--card2);color:var(--text)}
+.btn-icon svg{width:14px;height:14px}
+.btn-icon.danger:hover{background:rgba(239,68,68,.1);border-color:rgba(239,68,68,.3);color:var(--danger)}
+.btn-icon.success:hover{background:var(--primary-glow);border-color:rgba(37,211,102,.3);color:var(--primary)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none!important}
+
+/* Stats */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:28px}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px 22px;position:relative;overflow:hidden}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--accent,linear-gradient(90deg,#25D366,#128C7E))}
+.stat-label{font-size:12px;font-weight:500;color:var(--text-muted);margin-bottom:12px;text-transform:uppercase;letter-spacing:.5px}
+.stat-value{font-size:30px;font-weight:700;color:var(--text);line-height:1;margin-bottom:6px}
+.stat-sub{font-size:12px;color:var(--text-subtle)}
+.stat-icon{position:absolute;right:18px;top:18px;width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center}
+.stat-icon svg{width:16px;height:16px}
+
+/* Section */
+.section{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;margin-bottom:20px}
+.section-header{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.section-title{font-size:14px;font-weight:600}
+.section-sub{font-size:12px;color:var(--text-muted);margin-top:2px}
+
+/* Table */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{padding:11px 16px;text-align:left;font-size:11.5px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px;background:var(--surf);border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:13px 16px;font-size:13px;border-bottom:1px solid var(--border);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tbody tr:hover{background:rgba(255,255,255,.018)}
+.cell-actions{display:flex;gap:6px;align-items:center}
+
+/* Badges */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:11.5px;font-weight:500}
+.badge-green{background:rgba(37,211,102,.12);color:#25D366}
+.badge-red{background:rgba(239,68,68,.12);color:#f87171}
+.badge-blue{background:rgba(59,130,246,.12);color:#60a5fa}
+.badge-gray{background:rgba(100,116,139,.12);color:#94a3b8}
+.badge-warn{background:rgba(245,158,11,.12);color:#fbbf24}
+.badge::before{content:'';width:5px;height:5px;border-radius:50%;background:currentColor}
+
+/* Profile cell */
+.profile-cell{display:flex;align-items:center;gap:10px}
+.profile-avatar{width:34px;height:34px;border-radius:50%;background:var(--card2);border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0}
+.profile-avatar img{width:100%;height:100%;object-fit:cover}
+.profile-avatar svg{width:16px;height:16px;color:var(--text-subtle)}
+.profile-name{font-size:13px;font-weight:500}
+.profile-slug{font-size:11.5px;color:var(--text-muted);margin-top:1px}
+
+/* Slug tag */
+.slug-tag{display:inline-flex;align-items:center;gap:5px;background:var(--card2);border:1px solid var(--border2);border-radius:6px;padding:3px 8px;font-size:12px;font-family:monospace;color:var(--text-muted)}
+
+/* Numbers queue indicator */
+.queue-list{display:flex;gap:4px;flex-wrap:wrap}
+.queue-dot{width:8px;height:8px;border-radius:50%;background:var(--primary);opacity:.3}
+.queue-dot.active{opacity:1}
+.queue-dot.current{box-shadow:0 0 0 2px rgba(37,211,102,.4);opacity:1}
+
+/* ── MODALS ──────────────────────────────── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.65);backdrop-filter:blur(4px);z-index:100;display:flex;align-items:center;justify-content:center;padding:20px;animation:fadein .15s}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+.modal{background:var(--card);border:1px solid var(--border2);border-radius:var(--radius-xl);width:100%;max-width:520px;max-height:90vh;overflow-y:auto;animation:slideup .2s cubic-bezier(.16,1,.3,1)}
+.modal-lg{max-width:700px}
+@keyframes slideup{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.modal-header{padding:22px 24px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--card);z-index:1}
+.modal-title{font-size:15px;font-weight:600}
+.modal-sub{font-size:12px;color:var(--text-muted);margin-top:2px}
+.modal-close{width:28px;height:28px;border-radius:7px;border:none;background:transparent;color:var(--text-muted);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.modal-close:hover{background:var(--card2);color:var(--text)}
+.modal-close svg{width:15px;height:15px}
+.modal-body{padding:24px}
+.modal-footer{padding:16px 24px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:10px;background:var(--card);position:sticky;bottom:0}
+
+/* Form */
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.field{margin-bottom:18px}
+.field:last-child{margin-bottom:0}
+.field label{display:block;font-size:12.5px;font-weight:500;color:#94a3b8;margin-bottom:8px}
+.field input,.field textarea,.field select{width:100%;background:#0d0d17;border:1px solid var(--border);border-radius:9px;padding:10px 14px;font-size:13.5px;color:var(--text);font-family:inherit;outline:none;transition:border-color .2s,box-shadow .2s}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-glow)}
+.field input::placeholder,.field textarea::placeholder{color:#334155}
+.field textarea{resize:vertical;min-height:80px}
+.field select{cursor:pointer}
+.field select option{background:#13131e}
+.hint{font-size:11.5px;color:var(--text-subtle);margin-top:5px}
+
+/* Photo upload */
+.photo-upload{display:flex;align-items:center;gap:14px}
+.photo-preview{width:56px;height:56px;border-radius:50%;background:var(--card2);border:2px solid var(--border2);display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;cursor:pointer;transition:border-color .2s}
+.photo-preview:hover{border-color:var(--primary)}
+.photo-preview img{width:100%;height:100%;object-fit:cover}
+.photo-preview svg{width:22px;height:22px;color:var(--text-subtle)}
+.photo-actions{display:flex;flex-direction:column;gap:6px}
+.photo-input-label{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;background:var(--card2);border:1px solid var(--border2);border-radius:8px;font-size:12.5px;font-weight:500;color:var(--text-muted);cursor:pointer;transition:all .15s}
+.photo-input-label:hover{background:var(--border2);color:var(--text)}
+.photo-input-label svg{width:13px;height:13px}
+
+/* Toggle switch */
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0}
+.toggle-label{font-size:13px;font-weight:500}
+.toggle-sub{font-size:12px;color:var(--text-muted)}
+.toggle{position:relative;width:40px;height:22px;flex-shrink:0}
+.toggle input{opacity:0;width:0;height:0;position:absolute}
+.toggle-slider{position:absolute;inset:0;background:#1e2030;border-radius:11px;cursor:pointer;transition:background .2s}
+.toggle-slider:before{content:'';position:absolute;width:16px;height:16px;left:3px;top:3px;background:#64748b;border-radius:50%;transition:all .2s}
+.toggle input:checked+.toggle-slider{background:var(--primary)}
+.toggle input:checked+.toggle-slider:before{transform:translateX(18px);background:#fff}
+
+/* Number list in modal */
+.number-item{display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--surf);border:1px solid var(--border);border-radius:10px;margin-bottom:8px}
+.number-item:last-child{margin-bottom:0}
+.number-drag{color:var(--text-subtle);cursor:grab;flex-shrink:0}
+.number-drag svg{width:14px;height:14px}
+.number-info{flex:1;min-width:0}
+.number-phone{font-size:13.5px;font-weight:500;font-family:monospace}
+.number-label{font-size:12px;color:var(--text-muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.number-stats{font-size:12px;color:var(--text-subtle);flex-shrink:0}
+.number-actions{display:flex;gap:5px;flex-shrink:0}
+
+/* Empty state */
+.empty{padding:48px 24px;text-align:center}
+.empty-icon{width:52px;height:52px;background:var(--card2);border-radius:14px;display:flex;align-items:center;justify-content:center;margin:0 auto 16px}
+.empty-icon svg{width:24px;height:24px;color:var(--text-subtle)}
+.empty-title{font-size:15px;font-weight:600;margin-bottom:6px}
+.empty-sub{font-size:13px;color:var(--text-muted);margin-bottom:20px}
+
+/* Toast */
+#toast-container{position:fixed;bottom:24px;right:24px;z-index:999;display:flex;flex-direction:column;gap:8px}
+.toast{display:flex;align-items:center;gap:10px;padding:12px 18px;background:var(--card2);border:1px solid var(--border2);border-radius:11px;font-size:13.5px;font-weight:500;box-shadow:0 8px 24px rgba(0,0,0,.4);animation:toastin .25s cubic-bezier(.16,1,.3,1);min-width:240px;max-width:360px}
+@keyframes toastin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.toast.fadeout{animation:toastout .2s ease forwards}
+@keyframes toastout{to{opacity:0;transform:translateY(4px)}}
+.toast svg{width:16px;height:16px;flex-shrink:0}
+.toast-success{border-left:3px solid var(--primary);color:var(--text)}
+.toast-success svg{color:var(--primary)}
+.toast-error{border-left:3px solid var(--danger);color:var(--text)}
+.toast-error svg{color:var(--danger)}
+.toast-info{border-left:3px solid var(--info);color:var(--text)}
+.toast-info svg{color:var(--info)}
+
+/* Loader */
+.spinner{width:18px;height:18px;border:2px solid var(--border2);border-top-color:var(--primary);border-radius:50%;animation:spin .6s linear infinite;flex-shrink:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-row td{text-align:center;padding:40px;color:var(--text-muted)}
+
+/* Pagination */
+.pagination{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-top:1px solid var(--border)}
+.page-info{font-size:12.5px;color:var(--text-muted)}
+.page-btns{display:flex;gap:6px}
+
+/* Divider */
+.divider{border:none;border-top:1px solid var(--border);margin:16px 0}
+
+/* Filters bar */
+.filters-bar{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap}
+.filters-bar select,.filters-bar input{background:var(--card);border:1px solid var(--border2);border-radius:9px;padding:8px 12px;font-size:13px;color:var(--text);font-family:inherit;outline:none;transition:border-color .2s}
+.filters-bar select:focus,.filters-bar input:focus{border-color:var(--primary)}
+.filters-bar select option{background:#13131e}
+
+/* Page toolbar */
+.page-toolbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.page-toolbar-title{font-size:15px;font-weight:600}
+
+/* Confirm dialog */
+.confirm-dialog{max-width:380px}
+.confirm-icon{width:52px;height:52px;background:rgba(239,68,68,.1);border-radius:14px;display:flex;align-items:center;justify-content:center;margin:0 auto 16px}
+.confirm-icon svg{width:24px;height:24px;color:var(--danger)}
+.confirm-title{font-size:17px;font-weight:600;text-align:center;margin-bottom:8px}
+.confirm-msg{font-size:13.5px;color:var(--text-muted);text-align:center;line-height:1.6}
+
+/* Responsive */
+@media(max-width:900px){
+  .stats-grid{grid-template-columns:1fr 1fr}
+  .form-row{grid-template-columns:1fr}
+}
+@media(max-width:640px){
+  :root{--sidebar:0px}
+  .sidebar{display:none}
+  .stats-grid{grid-template-columns:1fr 1fr}
+  .content{padding:16px}
+  .topbar{padding:14px 16px}
+}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon"><svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></div>
+    <div class="logo-text">Zap<em>Link</em></div>
+  </div>
+  <nav class="nav">
+    <div class="nav-item active" data-page="dashboard" onclick="App.navigate('dashboard')"><i data-lucide="layout-dashboard"></i> Dashboard</div>
+    <div class="nav-item" data-page="links" onclick="App.navigate('links')"><i data-lucide="link-2"></i> Links</div>
+    <div class="nav-item" data-page="history" onclick="App.navigate('history')"><i data-lucide="bar-chart-2"></i> Histórico</div>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="logout-btn" onclick="App.logout()"><i data-lucide="log-out"></i> Sair</div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <h1 id="page-title">Dashboard</h1>
+    <div class="topbar-actions" id="topbar-actions"></div>
+  </div>
+  <div class="content">
+
+    <!-- DASHBOARD -->
+    <div id="page-dashboard" class="page">
+      <div class="stats-grid">
+        <div class="stat-card" style="--accent:linear-gradient(90deg,#25D366,#128C7E)">
+          <div class="stat-icon" style="background:rgba(37,211,102,.1)"><i data-lucide="link-2" style="color:#25D366"></i></div>
+          <div class="stat-label">Total de Links</div>
+          <div class="stat-value" id="st-links">—</div>
+          <div class="stat-sub">Links criados</div>
+        </div>
+        <div class="stat-card" style="--accent:linear-gradient(90deg,#3b82f6,#6366f1)">
+          <div class="stat-icon" style="background:rgba(59,130,246,.1)"><i data-lucide="mouse-pointer-click" style="color:#60a5fa"></i></div>
+          <div class="stat-label">Cliques Hoje</div>
+          <div class="stat-value" id="st-today">—</div>
+          <div class="stat-sub" id="st-week-sub">Esta semana: —</div>
+        </div>
+        <div class="stat-card" style="--accent:linear-gradient(90deg,#f59e0b,#ef4444)">
+          <div class="stat-icon" style="background:rgba(245,158,11,.1)"><i data-lucide="users" style="color:#fbbf24"></i></div>
+          <div class="stat-label">Cliques Únicos</div>
+          <div class="stat-value" id="st-unique">—</div>
+          <div class="stat-sub" id="st-total-sub">Total: —</div>
+        </div>
+        <div class="stat-card" style="--accent:linear-gradient(90deg,#8b5cf6,#ec4899)">
+          <div class="stat-icon" style="background:rgba(139,92,246,.1)"><i data-lucide="phone" style="color:#a78bfa"></i></div>
+          <div class="stat-label">Números Ativos</div>
+          <div class="stat-value" id="st-numbers">—</div>
+          <div class="stat-sub">Disponíveis na fila</div>
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-header">
+          <div><div class="section-title">Atividade Recente</div><div class="section-sub">Últimos cliques registrados</div></div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Data / Hora</th><th>Link</th><th>Número</th><th>Tipo</th><th>IP</th></tr></thead>
+            <tbody id="recent-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- LINKS -->
+    <div id="page-links" class="page hidden">
+      <div id="links-grid"></div>
+    </div>
+
+    <!-- HISTORY -->
+    <div id="page-history" class="page hidden">
+      <div class="filters-bar">
+        <select id="filter-link" onchange="App.loadHistory()"><option value="">Todos os links</option></select>
+        <input type="date" id="filter-date" onchange="App.loadHistory()" placeholder="Filtrar por data">
+        <button class="btn btn-secondary" onclick="document.getElementById('filter-link').value='';document.getElementById('filter-date').value='';App.loadHistory()"><i data-lucide="x"></i> Limpar</button>
+      </div>
+      <div class="section">
+        <div class="section-header">
+          <div><div class="section-title">Histórico de Cliques</div><div class="section-sub" id="history-sub"></div></div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Data / Hora</th><th>Link</th><th>Número</th><th>Atribuído a</th><th>Tipo</th><th>IP</th></tr></thead>
+            <tbody id="history-tbody"></tbody>
+          </table>
+        </div>
+        <div class="pagination">
+          <div class="page-info" id="page-info"></div>
+          <div class="page-btns">
+            <button class="btn btn-secondary btn-sm" id="btn-prev" onclick="App.prevPage()"><i data-lucide="chevron-left"></i></button>
+            <button class="btn btn-secondary btn-sm" id="btn-next" onclick="App.nextPage()"><i data-lucide="chevron-right"></i></button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- MODAL: Link -->
+<div id="modal-link" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-header">
+      <div><div class="modal-title" id="link-modal-title">Novo Link</div><div class="modal-sub">Configure o link de redirecionamento</div></div>
+      <button class="modal-close" onclick="App.closeLinkModal()"><i data-lucide="x"></i></button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="link-id">
+      <div class="form-row">
+        <div class="field">
+          <label>Nome do Link *</label>
+          <input type="text" id="link-name" placeholder="Ex: Campanha Facebook">
+        </div>
+        <div class="field">
+          <label>Slug (URL) *</label>
+          <input type="text" id="link-slug" placeholder="Ex: campanha-fb" oninput="this.value=this.value.toLowerCase().replace(/[^a-z0-9\-_]/g,'')">
+          <div class="hint">Será usado em: /r/<strong id="slug-preview">...</strong></div>
+        </div>
+      </div>
+      <div class="field">
+        <label>Frase de Gatilho</label>
+        <textarea id="link-message" placeholder="Ex: Olá! Vim pelo anúncio e quero saber mais."></textarea>
+        <div class="hint">Mensagem enviada automaticamente ao abrir o WhatsApp</div>
+      </div>
+      <hr class="divider">
+      <div class="form-row">
+        <div class="field">
+          <label>Nome do Perfil</label>
+          <input type="text" id="link-profile-name" placeholder="Ex: Suporte Vendas">
+        </div>
+        <div class="field">
+          <label>Foto do Perfil</label>
+          <div class="photo-upload">
+            <div class="photo-preview" id="photo-preview-wrap" onclick="document.getElementById('photo-input').click()">
+              <img id="photo-preview-img" src="" style="display:none">
+              <i data-lucide="user" id="photo-placeholder"></i>
+            </div>
+            <div class="photo-actions">
+              <label class="photo-input-label" for="photo-input"><i data-lucide="upload"></i> Escolher foto</label>
+              <button class="btn btn-ghost" style="font-size:12px;padding:4px 10px;display:none" onclick="App.removePhoto()" id="btn-remove-photo">Remover</button>
+            </div>
+          </div>
+          <input type="file" id="photo-input" accept="image/*" style="display:none" onchange="App.previewPhoto(this)">
+        </div>
+      </div>
+      <div class="toggle-row">
+        <div>
+          <div class="toggle-label">Link ativo</div>
+          <div class="toggle-sub">Desative para pausar todos os redirecionamentos</div>
+        </div>
+        <label class="toggle"><input type="checkbox" id="link-active" checked><span class="toggle-slider"></span></label>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="App.closeLinkModal()">Cancelar</button>
+      <button class="btn btn-primary" id="btn-save-link" onclick="App.saveLink()"><i data-lucide="save"></i> Salvar Link</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Numbers -->
+<div id="modal-numbers" class="modal-overlay hidden">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <div><div class="modal-title" id="numbers-modal-title">Números</div><div class="modal-sub">Gerencie a fila de redirecionamento</div></div>
+      <button class="modal-close" onclick="App.closeNumbersModal()"><i data-lucide="x"></i></button>
+    </div>
+    <div class="modal-body">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+        <div style="font-size:13px;color:var(--text-muted)">A fila segue a ordem abaixo. Cliques são distribuídos sequencialmente.</div>
+        <button class="btn btn-primary" onclick="App.openNumberForm()"><i data-lucide="plus"></i> Adicionar Número</button>
+      </div>
+      <div id="numbers-list"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="App.closeNumbersModal()">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Number Form -->
+<div id="modal-number-form" class="modal-overlay hidden">
+  <div class="modal" style="max-width:400px">
+    <div class="modal-header">
+      <div><div class="modal-title" id="number-form-title">Adicionar Número</div></div>
+      <button class="modal-close" onclick="App.closeNumberForm()"><i data-lucide="x"></i></button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="number-id">
+      <div class="field">
+        <label>Número WhatsApp *</label>
+        <input type="text" id="number-phone" placeholder="Ex: 5511999999999">
+        <div class="hint">Somente números com DDI e DDD. Ex: 5511987654321</div>
+      </div>
+      <div class="field">
+        <label>Identificador (opcional)</label>
+        <input type="text" id="number-label" placeholder="Ex: João - Vendas">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="App.closeNumberForm()">Cancelar</button>
+      <button class="btn btn-primary" id="btn-save-number" onclick="App.saveNumber()"><i data-lucide="save"></i> Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Confirm -->
+<div id="modal-confirm" class="modal-overlay hidden">
+  <div class="modal confirm-dialog">
+    <div class="modal-body" style="padding:32px 28px">
+      <div class="confirm-icon"><i data-lucide="trash-2"></i></div>
+      <div class="confirm-title" id="confirm-title">Confirmar exclusão</div>
+      <p class="confirm-msg" id="confirm-msg"></p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="App.closeConfirm()">Cancelar</button>
+      <button class="btn btn-danger" id="btn-confirm-ok" onclick="App.runConfirm()"><i data-lucide="trash-2"></i> Excluir</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast-container"></div>
+
+<script>
+const App = {
+  state: {
+    page: 'dashboard',
+    links: [],
+    analytics: {},
+    historyRows: [], historyTotal: 0, historyPage: 0, historyLimit: 50,
+    selectedLinkId: null,
+    numbers: [],
+    pendingPhoto: null,
+    pendingPhotoRemove: false,
+    confirmCallback: null,
+  },
+
+  async init() {
+    const r = await fetch('/admin/api/check');
+    const d = await r.json();
+    if (!d.authenticated) { window.location.href = '/admin/login'; return; }
+    lucide.createIcons();
+    this.navigate('dashboard');
+  },
+
+  async navigate(page) {
+    this.state.page = page;
+    document.querySelectorAll('.page').forEach(p => p.classList.add('hidden'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    const el = document.getElementById('page-' + page);
+    if (el) el.classList.remove('hidden');
+    const nav = document.querySelector(`[data-page="${page}"]`);
+    if (nav) nav.classList.add('active');
+    const titles = { dashboard: 'Dashboard', links: 'Links', history: 'Histórico' };
+    document.getElementById('page-title').textContent = titles[page] || page;
+    const tb = document.getElementById('topbar-actions');
+    tb.innerHTML = '';
+    if (page === 'links') {
+      tb.innerHTML = '<button class="btn btn-primary" onclick="App.openLinkModal()"><i data-lucide="plus"></i> Novo Link</button>';
+      lucide.createIcons();
+    }
+    if (page === 'dashboard') this.loadDashboard();
+    if (page === 'links') this.loadLinks();
+    if (page === 'history') this.loadHistory();
+  },
+
+  async logout() {
+    await fetch('/admin/api/logout', { method: 'POST' });
+    window.location.href = '/admin/login';
+  },
+
+  // ── Dashboard ───────────────────────────
+  async loadDashboard() {
+    const [an, cl] = await Promise.all([
+      fetch('/admin/api/analytics').then(r => r.json()),
+      fetch('/admin/api/clicks?limit=10').then(r => r.json())
+    ]);
+    this.state.analytics = an;
+    document.getElementById('st-links').textContent = an.totalLinks;
+    document.getElementById('st-today').textContent = an.clicksToday;
+    document.getElementById('st-week-sub').textContent = `Esta semana: ${an.clicksWeek}`;
+    document.getElementById('st-unique').textContent = an.uniqueClicks;
+    document.getElementById('st-total-sub').textContent = `Total: ${an.totalClicks}`;
+    document.getElementById('st-numbers').textContent = an.totalNumbers;
+    const tbody = document.getElementById('recent-tbody');
+    if (!cl.rows.length) {
+      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:32px;color:var(--text-muted)">Nenhum clique registrado ainda</td></tr>';
+    } else {
+      tbody.innerHTML = cl.rows.map(c => `
+        <tr>
+          <td style="color:var(--text-muted);font-size:12.5px">${fmtDate(c.created_at)}</td>
+          <td><span class="slug-tag">${esc(c.slug||'')}</span></td>
+          <td style="font-family:monospace;font-size:13px">${fmtPhone(c.phone||'')}</td>
+          <td>${c.is_unique ? '<span class="badge badge-green">Único</span>' : '<span class="badge badge-gray">Retorno</span>'}</td>
+          <td style="color:var(--text-subtle);font-size:12.5px">${esc(c.ip||'')}</td>
+        </tr>`).join('');
+    }
+    lucide.createIcons();
+  },
+
+  // ── Links ────────────────────────────────
+  async loadLinks() {
+    const links = await fetch('/admin/api/links').then(r => r.json());
+    this.state.links = links;
+    const grid = document.getElementById('links-grid');
+    if (!links.length) {
+      grid.innerHTML = `<div class="section"><div class="empty"><div class="empty-icon"><i data-lucide="link-2"></i></div><div class="empty-title">Nenhum link criado</div><div class="empty-sub">Crie seu primeiro link de redirecionamento</div><button class="btn btn-primary" onclick="App.openLinkModal()"><i data-lucide="plus"></i> Criar Primeiro Link</button></div></div>`;
+      lucide.createIcons(); return;
+    }
+    grid.innerHTML = `
+      <div class="section">
+        <div class="section-header">
+          <div><div class="section-title">${links.length} link${links.length!==1?'s':''} criado${links.length!==1?'s':''}</div></div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Perfil / Link</th><th>Frase de Gatilho</th><th>Números</th><th>Cliques</th><th>Status</th><th>Ações</th></tr></thead>
+            <tbody>${links.map(l => this.renderLinkRow(l)).join('')}</tbody>
+          </table>
+        </div>
+      </div>`;
+    lucide.createIcons();
+  },
+
+  renderLinkRow(l) {
+    const photo = l.profile_photo ? `<img src="/uploads/${esc(l.profile_photo)}" style="width:100%;height:100%;object-fit:cover">` : `<i data-lucide="user"></i>`;
+    const url = `${location.origin}/r/${esc(l.slug)}`;
+    const msg = l.trigger_message.length > 50 ? l.trigger_message.slice(0,50)+'…' : l.trigger_message;
+    return `<tr>
+      <td>
+        <div class="profile-cell">
+          <div class="profile-avatar">${photo}</div>
+          <div>
+            <div class="profile-name">${esc(l.name)}</div>
+            <div class="profile-slug"><span class="slug-tag">/r/${esc(l.slug)}</span></div>
+          </div>
+        </div>
+      </td>
+      <td style="max-width:220px;color:var(--text-muted);font-size:12.5px">${esc(msg)}</td>
+      <td>
+        <div style="font-size:13px;font-weight:500">${l.active_numbers||0} <span style="color:var(--text-muted);font-weight:400">/ ${l.numbers_count||0}</span></div>
+        <div style="font-size:11.5px;color:var(--text-subtle)">ativos / total</div>
+      </td>
+      <td>
+        <div style="font-size:13px;font-weight:500">${l.total_clicks||0}</div>
+        <div style="font-size:11.5px;color:var(--text-subtle)">${l.unique_clicks||0} únicos</div>
+      </td>
+      <td>${l.active ? '<span class="badge badge-green">Ativo</span>' : '<span class="badge badge-red">Inativo</span>'}</td>
+      <td>
+        <div class="cell-actions">
+          <button class="btn-icon" title="Copiar link" onclick="App.copyLink('${esc(l.slug)}')"><i data-lucide="copy"></i></button>
+          <button class="btn-icon success" title="Números" onclick="App.openNumbersModal(${l.id})"><i data-lucide="phone"></i></button>
+          <button class="btn-icon" title="Editar" onclick="App.openLinkModal(${l.id})"><i data-lucide="pencil"></i></button>
+          <button class="btn-icon danger" title="Excluir" onclick="App.confirmDeleteLink(${l.id},'${esc(l.name)}')"><i data-lucide="trash-2"></i></button>
+        </div>
+      </td>
+    </tr>`;
+  },
+
+  // ── Link Modal ───────────────────────────
+  openLinkModal(id) {
+    this.state.pendingPhoto = null;
+    this.state.pendingPhotoRemove = false;
+    document.getElementById('link-id').value = '';
+    document.getElementById('link-name').value = '';
+    document.getElementById('link-slug').value = '';
+    document.getElementById('link-message').value = 'Olá! Vim pelo anúncio e quero saber mais.';
+    document.getElementById('link-profile-name').value = 'Suporte';
+    document.getElementById('link-active').checked = true;
+    document.getElementById('photo-input').value = '';
+    document.getElementById('photo-preview-img').style.display = 'none';
+    document.getElementById('photo-placeholder').style.display = '';
+    document.getElementById('btn-remove-photo').style.display = 'none';
+    document.getElementById('link-modal-title').textContent = id ? 'Editar Link' : 'Novo Link';
+    document.getElementById('slug-preview').textContent = '...';
+
+    if (id) {
+      const lk = this.state.links.find(l => l.id === id);
+      if (lk) {
+        document.getElementById('link-id').value = lk.id;
+        document.getElementById('link-name').value = lk.name;
+        document.getElementById('link-slug').value = lk.slug;
+        document.getElementById('link-slug').readOnly = true;
+        document.getElementById('link-message').value = lk.trigger_message;
+        document.getElementById('link-profile-name').value = lk.profile_name;
+        document.getElementById('link-active').checked = !!lk.active;
+        document.getElementById('slug-preview').textContent = lk.slug;
+        if (lk.profile_photo) {
+          const img = document.getElementById('photo-preview-img');
+          img.src = `/uploads/${lk.profile_photo}`;
+          img.style.display = '';
+          document.getElementById('photo-placeholder').style.display = 'none';
+          document.getElementById('btn-remove-photo').style.display = '';
+        }
+      }
+    } else {
+      document.getElementById('link-slug').readOnly = false;
+      document.getElementById('link-name').addEventListener('input', function() {
+        const s = document.getElementById('link-slug');
+        if (!document.getElementById('link-id').value) {
+          const slug = this.value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+          s.value = slug;
+          document.getElementById('slug-preview').textContent = slug || '...';
+        }
+      }, { once: false });
+    }
+
+    document.getElementById('link-slug').addEventListener('input', function() {
+      document.getElementById('slug-preview').textContent = this.value || '...';
+    });
+
+    document.getElementById('modal-link').classList.remove('hidden');
+    lucide.createIcons();
+    document.getElementById('link-name').focus();
+  },
+
+  closeLinkModal() {
+    document.getElementById('modal-link').classList.add('hidden');
+  },
+
+  previewPhoto(input) {
+    const file = input.files[0];
+    if (!file) return;
+    this.state.pendingPhoto = file;
+    this.state.pendingPhotoRemove = false;
+    const reader = new FileReader();
+    reader.onload = e => {
+      const img = document.getElementById('photo-preview-img');
+      img.src = e.target.result; img.style.display = '';
+      document.getElementById('photo-placeholder').style.display = 'none';
+      document.getElementById('btn-remove-photo').style.display = '';
+    };
+    reader.readAsDataURL(file);
+  },
+
+  async removePhoto() {
+    const id = document.getElementById('link-id').value;
+    if (id) {
+      try {
+        const res = await fetch(`/admin/api/links/${id}/photo`, { method: 'DELETE' });
+        if (!res.ok) { toast('Erro ao remover foto', 'error'); return; }
+      } catch { toast('Erro de conexão', 'error'); return; }
+      const idx = this.state.links.findIndex(l => l.id == id);
+      if (idx !== -1) this.state.links[idx].profile_photo = null;
+      toast('Foto removida', 'success');
+    }
+    this.state.pendingPhoto = null;
+    this.state.pendingPhotoRemove = false;
+    document.getElementById('photo-preview-img').style.display = 'none';
+    document.getElementById('photo-placeholder').style.display = '';
+    document.getElementById('btn-remove-photo').style.display = 'none';
+    document.getElementById('photo-input').value = '';
+  },
+
+  async saveLink() {
+    const btn = document.getElementById('btn-save-link');
+    btn.disabled = true;
+    const id = document.getElementById('link-id').value;
+    const body = {
+      slug: document.getElementById('link-slug').value.trim(),
+      name: document.getElementById('link-name').value.trim(),
+      trigger_message: document.getElementById('link-message').value.trim(),
+      profile_name: document.getElementById('link-profile-name').value.trim(),
+      active: document.getElementById('link-active').checked
+    };
+    if (!body.name || !body.slug) { toast('Preencha nome e slug', 'error'); btn.disabled = false; return; }
+    try {
+      let res, lk;
+      if (id) {
+        res = await fetch(`/admin/api/links/${id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      } else {
+        res = await fetch('/admin/api/links', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      }
+      if (!res.ok) { const d = await res.json(); toast(d.error || 'Erro ao salvar', 'error'); btn.disabled = false; return; }
+      lk = await res.json();
+      // Upload photo
+      if (this.state.pendingPhoto) {
+        const fd = new FormData(); fd.append('photo', this.state.pendingPhoto);
+        await fetch(`/admin/api/links/${lk.id}/photo`, { method: 'POST', body: fd });
+      } else if (this.state.pendingPhotoRemove && id) {
+        await fetch(`/admin/api/links/${id}/photo`, { method: 'DELETE' });
+      }
+      this.closeLinkModal();
+      toast(id ? 'Link atualizado!' : 'Link criado!', 'success');
+      this.loadLinks();
+    } catch(e) { toast('Erro de conexão', 'error'); }
+    finally { btn.disabled = false; }
+  },
+
+  confirmDeleteLink(id, name) {
+    document.getElementById('confirm-msg').textContent = `Deseja excluir o link "${name}"? Todos os cliques e números serão removidos.`;
+    this.state.confirmCallback = async () => {
+      const res = await fetch(`/admin/api/links/${id}`, { method: 'DELETE' });
+      if (!res.ok) { const d = await res.json().catch(()=>{}); toast(d?.error || 'Erro ao excluir link', 'error'); return; }
+      this.loadLinks(); toast('Link excluído', 'success');
+    };
+    document.getElementById('modal-confirm').classList.remove('hidden');
+    lucide.createIcons();
+  },
+
+  closeConfirm() { document.getElementById('modal-confirm').classList.add('hidden'); this.state.confirmCallback = null; },
+  async runConfirm() {
+    if (this.state.confirmCallback) {
+      try { await this.state.confirmCallback(); } catch { toast('Erro ao executar ação', 'error'); }
+    }
+    this.closeConfirm();
+  },
+
+  async copyLink(slug) {
+    const url = `${location.origin}/r/${slug}`;
+    try { await navigator.clipboard.writeText(url); toast('Link copiado!', 'success'); }
+    catch { toast('Não foi possível copiar', 'error'); }
+  },
+
+  // ── Numbers Modal ────────────────────────
+  async openNumbersModal(linkId) {
+    this.state.selectedLinkId = linkId;
+    const lk = this.state.links.find(l => l.id === linkId);
+    document.getElementById('numbers-modal-title').textContent = `Números — ${lk?.name || ''}`;
+    document.getElementById('modal-numbers').classList.remove('hidden');
+    await this.loadNumbers();
+    lucide.createIcons();
+  },
+
+  closeNumbersModal() {
+    document.getElementById('modal-numbers').classList.add('hidden');
+    this.state.selectedLinkId = null;
+    this.loadLinks();
+  },
+
+  async loadNumbers() {
+    const nums = await fetch(`/admin/api/links/${this.state.selectedLinkId}/numbers`).then(r => r.json());
+    this.state.numbers = nums;
+    const el = document.getElementById('numbers-list');
+    if (!nums.length) {
+      el.innerHTML = `<div class="empty" style="padding:32px"><div class="empty-icon"><i data-lucide="phone-off"></i></div><div class="empty-title">Nenhum número</div><div class="empty-sub">Adicione números para ativar a fila de redirecionamento</div></div>`;
+      lucide.createIcons(); return;
+    }
+    el.innerHTML = nums.map((n, i) => `
+      <div class="number-item">
+        <div style="background:var(--primary-glow);color:var(--primary);width:22px;height:22px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0">${i+1}</div>
+        <div class="number-info">
+          <div class="number-phone">${fmtPhone(n.phone)}</div>
+          <div class="number-label">${esc(n.label||'Sem identificador')}</div>
+        </div>
+        <div class="number-stats">${n.total_clicks} clique${n.total_clicks!==1?'s':''}</div>
+        <div class="number-actions">
+          <button class="btn-icon ${n.active?'':'success'}" title="${n.active?'Desativar':'Ativar'}" onclick="App.toggleNumber(${n.id},${n.active})">
+            <i data-lucide="${n.active?'pause':'play'}"></i>
+          </button>
+          <button class="btn-icon" title="Editar" onclick="App.openNumberForm(${n.id})"><i data-lucide="pencil"></i></button>
+          <button class="btn-icon danger" title="Excluir" onclick="App.confirmDeleteNumber(${n.id})"><i data-lucide="trash-2"></i></button>
+        </div>
+        ${!n.active ? '<span class="badge badge-gray" style="flex-shrink:0">Inativo</span>' : ''}
+      </div>`).join('');
+    lucide.createIcons();
+  },
+
+  openNumberForm(id) {
+    document.getElementById('number-id').value = id || '';
+    document.getElementById('number-phone').value = '';
+    document.getElementById('number-label').value = '';
+    document.getElementById('number-form-title').textContent = id ? 'Editar Número' : 'Adicionar Número';
+    if (id) {
+      const n = this.state.numbers.find(x => x.id === id);
+      if (n) {
+        document.getElementById('number-phone').value = n.phone;
+        document.getElementById('number-label').value = n.label || '';
+      }
+    }
+    document.getElementById('modal-number-form').classList.remove('hidden');
+    document.getElementById('number-phone').focus();
+  },
+
+  closeNumberForm() { document.getElementById('modal-number-form').classList.add('hidden'); },
+
+  async saveNumber() {
+    const btn = document.getElementById('btn-save-number');
+    btn.disabled = true;
+    const id = document.getElementById('number-id').value;
+    const body = { phone: document.getElementById('number-phone').value.trim(), label: document.getElementById('number-label').value.trim() };
+    if (!body.phone) { toast('Número obrigatório', 'error'); btn.disabled = false; return; }
+    try {
+      let res;
+      if (id) res = await fetch(`/admin/api/numbers/${id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      else res = await fetch(`/admin/api/links/${this.state.selectedLinkId}/numbers`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      if (!res.ok) { const d = await res.json(); toast(d.error || 'Erro', 'error'); btn.disabled = false; return; }
+      this.closeNumberForm();
+      toast(id ? 'Número atualizado!' : 'Número adicionado!', 'success');
+      this.loadNumbers();
+    } catch { toast('Erro de conexão', 'error'); }
+    finally { btn.disabled = false; }
+  },
+
+  async toggleNumber(id, currentActive) {
+    await fetch(`/admin/api/numbers/${id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ active: !currentActive }) });
+    toast(currentActive ? 'Número desativado' : 'Número ativado', 'success');
+    this.loadNumbers();
+  },
+
+  confirmDeleteNumber(id) {
+    document.getElementById('confirm-msg').textContent = 'Deseja excluir este número da fila?';
+    this.state.confirmCallback = async () => {
+      const res = await fetch(`/admin/api/numbers/${id}`, { method: 'DELETE' });
+      if (!res.ok) { const d = await res.json().catch(()=>{}); toast(d?.error || 'Erro ao excluir número', 'error'); return; }
+      this.loadNumbers(); toast('Número excluído', 'success');
+    };
+    document.getElementById('modal-confirm').classList.remove('hidden');
+    lucide.createIcons();
+  },
+
+  // ── History ──────────────────────────────
+  async loadHistory() {
+    const links = await fetch('/admin/api/links').then(r => r.json());
+    const sel = document.getElementById('filter-link');
+    const cur = sel.value;
+    sel.innerHTML = '<option value="">Todos os links</option>' + links.map(l => `<option value="${l.id}" ${cur==l.id?'selected':''}>${esc(l.name)}</option>`).join('');
+    this.state.historyPage = 0;
+    await this.fetchHistory();
+  },
+
+  async fetchHistory() {
+    const linkId = document.getElementById('filter-link').value;
+    const date = document.getElementById('filter-date').value;
+    const offset = this.state.historyPage * this.state.historyLimit;
+    let url = `/admin/api/clicks?limit=${this.state.historyLimit}&offset=${offset}`;
+    if (linkId) url += `&link_id=${linkId}`;
+    if (date) url += `&date=${date}`;
+    const { rows, total } = await fetch(url).then(r => r.json());
+    this.state.historyRows = rows; this.state.historyTotal = total;
+    document.getElementById('history-sub').textContent = `${total} clique${total!==1?'s':''} registrado${total!==1?'s':''}`;
+    const tbody = document.getElementById('history-tbody');
+    if (!rows.length) {
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:40px;color:var(--text-muted)">Nenhum clique encontrado</td></tr>';
+    } else {
+      tbody.innerHTML = rows.map(c => `<tr>
+        <td style="color:var(--text-muted);font-size:12.5px;white-space:nowrap">${fmtDate(c.created_at)}</td>
+        <td><span class="slug-tag">${esc(c.slug||'')}</span></td>
+        <td style="font-family:monospace;font-size:13px">${fmtPhone(c.phone||'')}</td>
+        <td style="font-size:12.5px;color:var(--text-muted)">${esc(c.label||'—')}</td>
+        <td>${c.is_unique ? '<span class="badge badge-green">Único</span>' : '<span class="badge badge-blue">Retorno</span>'}</td>
+        <td style="color:var(--text-subtle);font-size:12.5px">${esc(c.ip||'')}</td>
+      </tr>`).join('');
+    }
+    const start = offset + 1, end = Math.min(offset + rows.length, total);
+    document.getElementById('page-info').textContent = total ? `${start}–${end} de ${total}` : '0 resultados';
+    document.getElementById('btn-prev').disabled = this.state.historyPage === 0;
+    document.getElementById('btn-next').disabled = end >= total;
+    lucide.createIcons();
+  },
+
+  prevPage() { if (this.state.historyPage > 0) { this.state.historyPage--; this.fetchHistory(); } },
+  nextPage() { const max = Math.ceil(this.state.historyTotal / this.state.historyLimit) - 1; if (this.state.historyPage < max) { this.state.historyPage++; this.fetchHistory(); } },
+};
+
+// Utilities
+function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function fmtPhone(p) { const s = String(p); if (s.length === 13) return `+${s.slice(0,2)} (${s.slice(2,4)}) ${s.slice(4,9)}-${s.slice(9)}`; if (s.length === 12) return `+${s.slice(0,2)} (${s.slice(2,4)}) ${s.slice(4,8)}-${s.slice(8)}`; return s; }
+function fmtDate(d) { if (!d) return '—'; const dt = new Date(d.replace(' ','T')+'Z'); return dt.toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}); }
+function toast(msg, type = 'success') {
+  const c = document.getElementById('toast-container');
+  const icons = { success: 'check-circle', error: 'alert-circle', info: 'info' };
+  const el = document.createElement('div');
+  el.className = `toast toast-${type}`;
+  el.innerHTML = `<i data-lucide="${icons[type]||'info'}"></i> ${esc(msg)}`;
+  c.appendChild(el); lucide.createIcons();
+  setTimeout(() => { el.classList.add('fadeout'); setTimeout(() => el.remove(), 200); }, 3000);
+}
+
+// Close modals on overlay click
+document.querySelectorAll('.modal-overlay').forEach(o => o.addEventListener('click', e => { if (e.target === o) { o.classList.add('hidden'); } }));
+
+document.addEventListener('DOMContentLoaded', () => App.init());
+</script>
+</body>
+</html>
